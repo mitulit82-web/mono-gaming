@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mono Gaming - תמיכה בערוץ והצעות לסרטונים</title>
+    <!-- טעינת Tailwind CSS לעיצוב רספונסיבי ומודרני -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- טעינת גופן Heebo/Rubik/Inter מותאם לעברית וגיימינג -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Rubik', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        gaming: {
+                            bg: '#09090f',
+                            card: '#12121e',
+                            cardHover: '#19192b',
+                            border: '#27273f',
+                            purple: '#8b5cf6',
+                            cyan: '#06b6d4',
+                            amber: '#f59e0b',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'pop-in': 'popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        },
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.92) translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* סגנונות משלימים לאפקטים של זוהר וגלילה נקייה */
+        body {
+            background-color: #09090f;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 85% 25%, rgba(6, 182, 212, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.08) 0%, transparent 45%);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(18, 18, 30, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(139, 92, 246, 0.22);
+        }
+
+        .glow-purple {
+            box-shadow: 0 0 25px rgba(139, 92, 246, 0.25);
+        }
+
+        .glow-cyan {
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.22);
+        }
+
+        /* הסתרת חצים בשדה מספר */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-purple-500 selection:text-white">
+
+    <!-- הודעת טוסט / התראה עליונה -->
+    <div id="toastNotification" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300 w-[92%] max-w-md">
+        <div class="glass-panel border-cyan-400/50 rounded-2xl p-4 shadow-2xl flex items-center gap-3">
+            <div id="toastIcon" class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xl shrink-0">
+                ✨
+            </div>
+            <div class="flex-1 text-right">
+                <h4 id="toastTitle" class="font-bold text-white text-sm">הפעולה הצליחה!</h4>
+                <p id="toastMessage" class="text-xs text-slate-300 mt-0.5">התגובה נוספה לקיר הקהילה.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- מודאל חגיגי לאישור תמיכה -->
+    <div id="thankYouModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-panel border-amber-400/40 rounded-3xl max-w-md w-full p-6 sm:p-8 text-center relative animate-pop-in shadow-2xl">
+            <!-- אפקט קונפטי צבעוני ב-SVG -->
+            <div class="mx-auto w-20 h-20 rounded-full bg-gradient-to-tr from-purple-600 via-cyan-500 to-amber-400 p-1 mb-4 animate-float">
+                <div class="w-full h-full bg-[#12121e] rounded-full flex items-center justify-center text-4xl">
+                    🎉
+                </div>
+            </div>
+            
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-2">
+                תודה ענקית מ-Mono Gaming!
+            </span>
+            
+            <h3 class="text-2xl font-extrabold text-white mb-2">התמיכה שלך נרשמה!</h3>
+            <p id="modalSummaryText" class="text-slate-300 text-sm leading-relaxed mb-5">
+                תודה רבה! ההודעה שלך פורסמה כעת בקיר התומכים וההצעות של הערוץ.
+            </p>
+
+            <div class="bg-[#09090f]/90 border border-slate-800 rounded-2xl p-3.5 mb-6 text-right">
+                <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                    <span id="modalSupporterBadge" class="font-semibold text-cyan-400">תומך קהילה</span>
+                    <span id="modalAmountBadge" class="font-bold text-amber-400">25 ₪</span>
+                </div>
+                <p id="modalShoutoutPreview" class="text-sm text-slate-200 italic">"בהצלחה בסדרה של Astro Bot!"</p>
+            </div>
+
+            <button onclick="closeModal()" class="w-full py-3.5 px-6 rounded-2xl font-bold text-white bg-gradient-to-l from-purple-600 via-indigo-600 to-cyan-600 hover:opacity-95 active:scale-[0.98] transition-all shadow-lg shadow-purple-600/25">
+                חזרה לעמוד הערוץ 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- מעטפת ראשית -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+        <!-- כותרת עליונה ומיתוג Mono Gaming -->
+        <header class="glass-panel rounded-3xl p-5 sm:p-7 mb-6 relative overflow-hidden">
+            <!-- קישוט רקע עדין -->
+            <div class="absolute -left-16 -top-16 w-48 h-48 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -right-16 -bottom-16 w-48 h-48 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="flex flex-col md:flex-row items-center justify-between gap-5 relative z-10">
+                <!-- לוגו קפיברה צבעוני מותאם אישית + שם הערוץ -->
+                <div class="flex flex-col sm:flex-row items-center text-center sm:text-right gap-4">
+                    <div class="relative group">
+                        <div class="absolute -inset-1 bg-gradient-to-tr from-purple-600 via-cyan-400 to-amber-400 rounded-full blur opacity-70 group-hover:opacity-100 transition duration-500"></div>
+                        <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#131326] border-2 border-white/15 flex items-center justify-center overflow-hidden shadow-xl">
+                            <!-- איור SVG מותאם אישית של קפיברה גיימינג צבעונית -->
+                            <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="לוגו קפיברה Mono Gaming">
+                                <defs>
+                                    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#3b0764"/>
+                                        <stop offset="50%" stop-color="#1e1b4b"/>
+                                        <stop offset="100%" stop-color="#083344"/>
+                                    </linearGradient>
+                                    <linearGradient id="capyFur" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#f59e0b"/>
+                                        <stop offset="55%" stop-color="#d97706"/>
+                                        <stop offset="100%" stop-color="#92400e"/>
+                                    </linearGradient>
+                                    <linearGradient id="neonRing" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#a855f7"/>
+                                        <stop offset="50%" stop-color="#06b6d4"/>
+                                        <stop offset="100%" stop-color="#f59e0b"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="60" cy="60" r="58" fill="url(#bgGrad)" stroke="url(#neonRing)" stroke-width="3"/>
+                                <!-- אוזניים -->
+                                <ellipse cx="42" cy="36" rx="7" ry="9" fill="#92400e" transform="rotate(-15 42 36)"/>
+                                <ellipse cx="78" cy="36" rx="7" ry="9" fill="#92400e" transform="rotate(15 78 36)"/>
+                                <!-- ראש הקפיברה -->
+                                <rect x="34" y="34" width="52" height="44" rx="20" fill="url(#capyFur)"/>
+                                <!-- חרטום / אף אופייני -->
+                                <rect x="44" y="52" width="32" height="22" rx="11" fill="#b45309"/>
+                                <!-- נחיריים ופה רגוע -->
+                                <circle cx="53" cy="59" r="2.2" fill="#451a03"/>
+                                <circle cx="67" cy="59" r="2.2" fill="#451a03"/>
+                                <path d="M 55 66 Q 60 69 65 66" stroke="#451a03" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                                <!-- משקפי גיימינג / עיניים רגועות -->
+                                <rect x="41" y="43" width="15" height="9" rx="4" fill="#06b6d4" opacity="0.9"/>
+                                <rect x="64" y="43" width="15" height="9" rx="4" fill="#a855f7" opacity="0.9"/>
+                                <line x1="56" y1="47" x2="64" y2="47" stroke="#f8fafc" stroke-width="2"/>
+                                <!-- אוזניות גיימינג צבעוניות -->
+                                <path d="M 31 52 C 31 24, 89 24, 89 52" stroke="#06b6d4" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+                                <rect x="26" y="44" width="8" height="18" rx="4" fill="#8b5cf6" stroke="#f8fafc" stroke-width="1"/>
+                                <rect x="86" y="44" width="8" height="18" rx="4" fill="#8b5cf6" stroke="#f8fafc" stroke-width="1"/>
+                                <!-- כיתוב MONO תחתון -->
+                                <rect x="31" y="84" width="58" height="16" rx="8" fill="#09090f" stroke="#06b6d4" stroke-width="1.2"/>
+                                <text x="60" y="95" text-anchor="middle" fill="#f8fafc" font-family="Inter, sans-serif" font-weight="900" font-size="10" letter-spacing="1.5">MONO</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
+                            <h1 class="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-l from-white via-purple-200 to-cyan-300 bg-clip-text text-transparent">
+                                Mono Gaming
+                            </h1>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                                הערוץ הרשמי
+                            </span>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-300 font-medium">
+                            סדרות גיימינג ארוכות • <span class="text-cyan-400 font-semibold">Astro Bot</span> • <span class="text-amber-400 font-semibold">Call of Duty</span>
+                        </p>
+                        <p class="text-xs text-slate-400 mt-1">
+                            מקום אחד לתמוך בערוץ, לשלוח ד"ש לפרק הבא ולהציע רעיונות מטורפים למשחקים!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- כפתור מעבר מהיר לערוץ היוטיוב -->
+                <div class="flex flex-col items-center sm:items-end gap-2 shrink-0">
+                    <a href="https://www.youtube.com/@EMIT11" target="_blank" rel="noopener noreferrer" 
+                       class="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-red-600/90 hover:bg-red-500 text-white font-bold text-sm transition-all shadow-lg shadow-red-600/25 hover:scale-[1.02] active:scale-[0.98]">
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                        </svg>
+                        <span>לערוץ YouTube</span>
+                    </a>
+                    <span class="text-[11px] text-slate-400">הירשמו כדי לא לפספס פרקים חדשים 🔔</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ווידג'ט יעד העוקבים המרכזי: 100 עוקבים -->
+        <section class="glass-panel rounded-3xl p-5 sm:p-6 mb-7 border-cyan-500/25">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl shrink-0">🏆</span>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-white">יעד הערוץ המרכזי: מגיעים ל-100 עוקבים!</h2>
+                        <p class="text-xs text-slate-400">כל הרשמה, תמיכה והצעה לאתגר דוחפות קדימה את הסדרות הארוכות של Astro Bot ו-Call of Duty</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 self-start sm:self-center bg-[#09090f] px-3.5 py-2 rounded-xl border border-slate-800">
+                    <span class="text-xs text-slate-400">עוקבים כרגע:</span>
+                    <span id="subsCountLabel" class="text-sm font-black text-cyan-400">49 / 100</span>
+                </div>
+            </div>
+
+            <!-- פס התקדמות ויזואלי ל-100 עוקבים -->
+            <div class="w-full h-4 bg-[#09090f] rounded-full p-1 border border-slate-800 overflow-hidden">
+                <div id="goalProgressBar" 
+                     class="h-full rounded-full bg-gradient-to-l from-amber-400 via-cyan-400 to-purple-500 transition-all duration-700 ease-out relative"
+                     style="width: 49%;">
+                    <div class="w-full h-full bg-white/20 animate-pulse"></div>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center text-xs text-slate-400 mt-2.5">
+                <span>🚀 פתיחת הערוץ מחדש</span>
+                <span id="supportersCounterText" class="text-amber-300 font-medium">3 תומכים ורעיונות כבר הצטרפו לקיר!</span>
+                <span>🎯 היעד הבא: 100 עוקבים</span>
+            </div>
+        </section>
+
+        <!-- אזור הפעולה המרכזי: 2 עמודות בדסקטופ (תרומה + תיבת הצעות) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8 items-start">
+
+            <!-- כרטיס תמיכה ותרומה ראשי (7 עמודות) -->
+            <section class="lg:col-span-7 glass-panel rounded-3xl p-5 sm:p-7 glow-purple relative">
+                <div class="flex items-center justify-between gap-3 mb-5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center text-xl shadow-lg">
+                            💎
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-extrabold text-white">תמיכה ברוח הערוץ Mono Gaming</h2>
+                            <p class="text-xs text-slate-400">אהבתם את הפרקים הארוכים? פרגנו בסכום לבחירתכם והוסיפו ד"ש לסרטון הבא</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="donationForm" onsubmit="handleDonationSubmit(event)" class="space-y-5">
+                    
+                    <!-- בחירת סכום תרומה בשקלים (₪) -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-200 mb-2.5">בחרו סכום לתמיכה (₪):</label>
+                        <div class="grid grid-cols-4 gap-2.5 mb-3">
+                            <button type="button" onclick="selectPresetAmount(10)" data-amount="10"
+                                class="amount-btn py-3 rounded-2xl font-extrabold text-base border border-slate-700 bg-[#09090f] text-slate-200 hover:border-purple-500 transition-all">
+                                10 ₪
+                            </button>
+                            <button type="button" onclick="selectPresetAmount(25)" data-amount="25"
+                                class="amount-btn py-3 rounded-2xl font-extrabold text-base border-2 border-cyan-400 bg-cyan-500/15 text-cyan-300 shadow-md shadow-cyan-500/10 transition-all">
+                                25 ₪
+                            </button>
+                            <button type="button" onclick="selectPresetAmount(50)" data-amount="50"
+                                class="amount-btn py-3 rounded-2xl font-extrabold text-base border border-slate-700 bg-[#09090f] text-slate-200 hover:border-purple-500 transition-all">
+                                50 ₪
+                            </button>
+                            <button type="button" onclick="selectPresetAmount(100)" data-amount="100"
+                                class="amount-btn py-3 rounded-2xl font-extrabold text-base border border-slate-700 bg-[#09090f] text-slate-200 hover:border-purple-500 transition-all">
+                                100 ₪
+                            </button>
+                        </div>
+
+                        <!-- שדה סכום מותאם אישית -->
+                        <div class="relative">
+                            <input type="number" id="customAmountInput" min="1" max="5000" value="25" placeholder="או הזינו סכום אחר בשקלים..."
+                                oninput="handleCustomAmountInput(this.value)"
+                                class="w-full bg-[#09090f] border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 rounded-2xl py-3 px-4 pl-12 text-white font-bold text-base outline-none transition-all">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-amber-400 font-extrabold text-base">₪</span>
+                        </div>
+                    </div>
+
+                    <!-- שם התומך + הודעה לסרטון -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label for="supporterName" class="block text-xs font-semibold text-slate-300 mb-1.5">שם / כינוי (אופציונלי):</label>
+                            <input type="text" id="supporterName" maxlength="30" placeholder="צופה אנונימי"
+                                class="w-full bg-[#09090f] border border-slate-700 focus:border-purple-400 rounded-2xl py-2.5 px-3.5 text-sm text-white placeholder-slate-500 outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">איך תרצו לתמוך?</label>
+                            <div class="grid grid-cols-3 gap-1.5 bg-[#09090f] p-1 rounded-2xl border border-slate-800">
+                                <button type="button" onclick="selectPaymentMethod('Bit')" data-method="Bit"
+                                    class="pay-tab py-2 rounded-xl text-xs font-bold bg-purple-600 text-white transition-all">
+                                    Bit
+                                </button>
+                                <button type="button" onclick="selectPaymentMethod('PayBox')" data-method="PayBox"
+                                    class="pay-tab py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all">
+                                    PayBox
+                                </button>
+                                <button type="button" onclick="selectPaymentMethod('אשראי / PayPal')" data-method="אשראי / PayPal"
+                                    class="pay-tab py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all">
+                                    אשראי/PayPal
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- תיבת הודעה שתופיע בסרטון הבא -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label for="supporterMessage" class="text-xs font-semibold text-slate-300">הודעה שתופיע בסרטון הבא (Shoutout):</label>
+                            <span id="msgCharCount" class="text-[11px] text-slate-500">0/140</span>
+                        </div>
+                        <textarea id="supporterMessage" rows="2" maxlength="140" required
+                            oninput="document.getElementById('msgCharCount').textContent = this.value.length + '/140'"
+                            placeholder="לדוגמה: אלוף! מחכה לפרק הבא של Astro Bot ב-PS5 🔥"
+                            class="w-full bg-[#09090f] border border-slate-700 focus:border-purple-400 rounded-2xl py-2.5 px-3.5 text-sm text-white placeholder-slate-500 outline-none transition-all resize-none"></textarea>
+                    </div>
+
+                    <!-- הודעת מצב הדגמה שקופה וברורה -->
+                    <div class="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-3 flex items-start gap-2.5 text-xs text-amber-200/90">
+                        <span class="text-base leading-none mt-0.5">ℹ️</span>
+                        <p>
+                            <strong>מצב תצוגה מקדימה (Demo):</strong> אמצעי התשלום (<span id="selectedMethodLabel" class="font-bold underline">Bit</span>) מוגדר כרגע להדגמה. ניתן לחבר בקלות קישור תשלום אמיתי של Bit / PayBox / PayPal בהגדרות העמוד.
+                        </p>
+                    </div>
+
+                    <!-- כפתור שליחת תמיכה -->
+                    <button type="submit" 
+                        class="w-full py-4 px-6 rounded-2xl font-extrabold text-base sm:text-lg text-white bg-gradient-to-l from-purple-600 via-fuchsia-600 to-amber-500 hover:brightness-110 active:scale-[0.99] transition-all shadow-xl shadow-purple-600/25 flex items-center justify-center gap-2">
+                        <span>שלח תמיכה ❤️</span>
+                        <span id="submitAmountBadge" class="bg-black/25 px-2.5 py-0.5 rounded-xl text-sm font-bold">25 ₪</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- כרטיס משני: תיבת הצעות חינמית לסרטונים ואתגרים (5 עמודות) -->
+            <section class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-7 border-cyan-500/30 glow-cyan">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-11 h-11 rounded-2xl bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 flex items-center justify-center text-xl">
+                        🎮
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-lg font-extrabold text-white">תיבת הצעות לסרטונים</h2>
+                            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">חינם לגמרי</span>
+                        </div>
+                        <p class="text-xs text-slate-400">הציעו שלב, אתגר או מצב משחק לפרק הבא!</p>
+                    </div>
+                </div>
+
+                <form id="ideaForm" onsubmit="handleIdeaSubmit(event)" class="space-y-4">
+                    <!-- בחירת משחק -->
+                    <div>
+                        <label for="gameSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">בחרו משחק מהסדרות של הערוץ:</label>
+                        <select id="gameSelect" 
+                            class="w-full bg-[#09090f] border border-slate-700 focus:border-cyan-400 rounded-2xl py-3 px-3.5 text-sm text-white font-medium outline-none transition-all">
+                            <option value="Astro Bot (PS5)">🤖 Astro Bot (PS5)</option>
+                            <option value="Astro's Playroom (PS5)">🚀 Astro's Playroom (PS5)</option>
+                            <option value="Call of Duty - קמפיין (PC)">🎖️ Call of Duty - קמפיין עלילה (PC)</option>
+                            <option value="Call of Duty - מולטיפלייר / זומבים">🧟 Call of Duty - מולטיפלייר / זומבים</option>
+                            <option value="משחק אחר ב-Game Pass / PS5">🎲 הצעה למשחק חדש בערוץ</option>
+                        </select>
+                    </div>
+
+                    <!-- שם המציע -->
+                    <div>
+                        <label for="ideaAuthor" class="block text-xs font-semibold text-slate-300 mb-1.5">השם שלך (אופציונלי):</label>
+                        <input type="text" id="ideaAuthor" maxlength="25" placeholder="צופה אנונימי"
+                            class="w-full bg-[#09090f] border border-slate-700 focus:border-cyan-400 rounded-2xl py-2.5 px-3.5 text-sm text-white placeholder-slate-500 outline-none transition-all">
+                    </div>
+
+                    <!-- תוכן ההצעה / האתגר -->
+                    <div>
+                        <label for="ideaText" class="block text-xs font-semibold text-slate-300 mb-1.5">מה הרעיון או האתגר שלך?</label>
+                        <textarea id="ideaText" rows="3" maxlength="160" required
+                            placeholder="לדוגמה: תנסה לעבור את שלב הצורות הקשה ב-Astro Bot בלי להיפסל אפילו פעם אחת!"
+                            class="w-full bg-[#09090f] border border-slate-700 focus:border-cyan-400 rounded-2xl py-2.5 px-3.5 text-sm text-white placeholder-slate-500 outline-none transition-all resize-none"></textarea>
+                    </div>
+
+                    <button type="submit" 
+                        class="w-full py-3.5 px-5 rounded-2xl font-bold text-sm sm:text-base text-slate-950 bg-gradient-to-l from-cyan-400 to-teal-300 hover:brightness-110 active:scale-[0.98] transition-all shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2">
+                        <span>שלח הצעה לקיר הקהילה</span>
+                        <span>💡</span>
+                    </button>
+                </form>
+            </section>
+        </div>
+
+        <!-- קיר התומכים וההצעות החי -->
+        <section class="glass-panel rounded-3xl p-5 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-800/80">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-purple-500/20 text-purple-300 flex items-center justify-center text-xl">🏆</span>
+                    <div>
+                        <h2 class="text-xl font-extrabold text-white">קיר התומכים וההצעות</h2>
+                        <p class="text-xs text-slate-400">הודעות ותרומות שיופיעו בפרקים הבאים של Mono Gaming</p>
+                    </div>
+                </div>
+
+                <!-- כפתורי סינון מהיר לקיר -->
+                <div class="flex items-center gap-1.5 bg-[#09090f] p-1 rounded-2xl border border-slate-800 self-start">
+                    <button type="button" onclick="filterWall('all')" data-filter="all"
+                        class="wall-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-white transition-all">
+                        הכל
+                    </button>
+                    <button type="button" onclick="filterWall('donation')" data-filter="donation"
+                        class="wall-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all">
+                        תרומות ❤️
+                    </button>
+                    <button type="button" onclick="filterWall('idea')" data-filter="idea"
+                        class="wall-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all">
+                        הצעות 🎮
+                    </button>
+                </div>
+            </div>
+
+            <!-- רשימת הכרטיסים הדינמית -->
+            <div id="communityWallGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- יתמלא דינמית באמצעות JavaScript -->
+            </div>
+        </section>
+
+        <!-- פוטר קצר -->
+        <footer class="text-center text-xs text-slate-500 mt-8 pb-4">
+            <p>נבנה באהבה עבור קהילת <span class="text-slate-300 font-semibold">Mono Gaming</span> • תודה על כל תמיכה ורעיון לסרטון!</p>
+        </footer>
+
+    </div>
+
+    <script>
+        // מצב האפליקציה (State) — ניתן לעדכן כאן בקלות את מספר העוקבים הנוכחי מתוך 100
+        let currentAmount = 25;
+        let currentPaymentMethod = 'Bit';
+        let currentFilter = 'all';
+        let currentSubscribers = 49;
+        const targetSubscribers = 100;
+// ... existing code ... -->
